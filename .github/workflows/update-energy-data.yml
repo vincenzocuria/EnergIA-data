@@ -2,6 +2,9 @@ name: Aggiorna dati energia
 
 on:
   workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/update-energy-data.yml"
   schedule:
     - cron: "17 5 * * 1"
 
