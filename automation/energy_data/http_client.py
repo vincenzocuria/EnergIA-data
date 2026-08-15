@@ -9,14 +9,22 @@ from openpyxl import load_workbook
 
 ARERA_BASE = "https://www.arera.it"
 TIMEOUT = 30
-USER_AGENT = "EnergIA-data-updater/1.0 (+https://github.com/vincenzocuria/EnergIA)"
+USER_AGENT = (
+    "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 "
+    "(KHTML, like Gecko) Chrome/139.0.0.0 Safari/537.36"
+)
+REQUEST_HEADERS = {
+    "User-Agent": USER_AGENT,
+    "Accept": "*/*",
+    "Accept-Language": "it-IT,it;q=0.9,en;q=0.8",
+}
 
 
 def get_text(url: str) -> str:
     response = requests.get(
         url,
         timeout=TIMEOUT,
-        headers={"User-Agent": USER_AGENT},
+        headers=REQUEST_HEADERS,
     )
     response.raise_for_status()
     response.encoding = response.apparent_encoding
@@ -27,7 +35,7 @@ def get_bytes(url: str) -> bytes:
     response = requests.get(
         url,
         timeout=TIMEOUT,
-        headers={"User-Agent": USER_AGENT},
+        headers=REQUEST_HEADERS,
     )
     response.raise_for_status()
     return response.content
