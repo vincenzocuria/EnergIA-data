@@ -1,0 +1,55 @@
+{
+  "pun": 0.132505,
+  "psv": 0.504194,
+  "last_updated": "2026-08-15T05:58:00+00:00",
+  "market_period": "2026-06",
+  "period": "2026-Q3",
+  "luce": {
+    "perditeRete": 0.1,
+    "traspFixedAnnual": 23.04,
+    "traspPowerAnnualPerKw": 23.7188,
+    "traspEnergyPerKwh": 0.01473,
+    "oneriFixedAnnualNonResidente": 95.0916,
+    "oneriPerKwh": 0.033153,
+    "acciseFreeKwhPerMonth": 150.0,
+    "accisePerKwh": 0.0227
+  },
+  "gas": {
+    "traspFixedAnnual": 79.038333,
+    "traspEnergyPerSmc": 0.126325,
+    "oneriPerSmc": 0.041532,
+    "ivaLowTierAnnualSmc": 480.0,
+    "acciseTiers": [
+      {
+        "limit": 120.0,
+        "rate": 0.044
+      },
+      {
+        "limit": 480.0,
+        "rate": 0.175
+      },
+      {
+        "limit": 1560.0,
+        "rate": 0.17
+      },
+      {
+        "limit": 999999.0,
+        "rate": 0.186
+      }
+    ]
+  },
+  "ivaDomestic": 0.1,
+  "ivaBusiness": 0.22,
+  "method": {
+    "gasTransport": "media nazionale degli ambiti ARERA, esclusa Sardegna; quota energia equivalente a 1400 Smc/anno"
+  },
+  "sources": {
+    "market": "https://www.ilportaleofferte.it/portaleOfferte/resources/cms/documents/5d6f1085b4d5f20821af55764e647671.csv",
+    "electricityTransport": "https://www.arera.it/area-operatori/prezzi-e-tariffe/tariffe-trasmissione-distribuzione-e-misura-clienti-domestici",
+    "electricityAdjustments": "https://www.arera.it/fileadmin/allegati/docs/25/588-2025-R-com-TABELLE.xlsx",
+    "electricityCharges": "https://www.arera.it/fileadmin/user_upload/227-2026-_R-com_Relazione_Tecnica_TabAB.xlsx",
+    "gasTransport": "https://www.arera.it/fileadmin/allegati/docs/25/574-2025-R-gas-ALLEGATO_A.xlsx",
+    "gasCharges": "https://www.arera.it/fileadmin/allegati/docs/25/588-2025-R-com-TABELLE.xlsx",
+    "taxes": "https://www.adm.gov.it/portale/documents/20182/43975520/Aliquote+nazionali+-+aggiornamento+al+7+agosto+2026.pdf/0a7e6719-f1ee-8fac-b341-01d280df1e06?t=1786083715155"
+  }
+}

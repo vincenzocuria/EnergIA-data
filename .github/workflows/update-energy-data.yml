@@ -1,0 +1,49 @@
+name: Aggiorna dati energia
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 5 * * 1"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-energy-data
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: automation/requirements.txt
+
+      - name: Installa dipendenze
+        run: pip install -r automation/requirements.txt
+
+      - name: Esegui test parser
+        working-directory: automation
+        run: python -m unittest discover -s tests -v
+
+      - name: Scarica, valida e genera il dataset
+        run: python automation/update_energy_data.py --output data/indices.json
+
+      - name: Pubblica solo dati validi modificati
+        shell: bash
+        run: |
+          if git diff --quiet -- data/indices.json; then
+            echo "Nessuna variazione."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/indices.json
+          git commit -m "chore(data): aggiorna parametri energetici ufficiali"
+          git push
