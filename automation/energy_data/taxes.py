@@ -2,12 +2,9 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass
-from io import BytesIO
 from urllib.parse import urljoin
 
-from pypdf import PdfReader
-
-from .http_client import get_bytes, soup
+from .http_client import extract_pdf_text, get_bytes, soup
 
 ADM_RATES_PAGE = "https://www.adm.gov.it/portale/aliquote-accisa-nazionali"
 
@@ -24,11 +21,6 @@ class TaxValues:
 
 def _number(value: str) -> float:
     return float(value.replace(".", "").replace(",", "."))
-
-
-def _extract_pdf_text(pdf: bytes) -> str:
-    reader = PdfReader(BytesIO(pdf))
-    return "\n".join(page.extract_text() or "" for page in reader.pages)
 
 
 def parse_adm_rates(text: str, source: str) -> TaxValues:
@@ -84,4 +76,4 @@ def fetch_tax_values() -> TaxValues:
     if not pdf_links:
         raise RuntimeError("PDF aliquote nazionali ADM non trovato")
     source = pdf_links[0]
-    return parse_adm_rates(_extract_pdf_text(get_bytes(source)), source)
+    return parse_adm_rates(extract_pdf_text(get_bytes(source)), source)

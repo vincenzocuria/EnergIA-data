@@ -5,6 +5,7 @@ from unittest.mock import patch
 
 from openpyxl import Workbook
 
+from energy_data.arera_market import parse_psv_release, parse_pun_bulletin
 from energy_data.electricity import _adjustments_from_workbook
 from energy_data.market import (
     CURRENT_MARKET_CSV,
@@ -42,6 +43,21 @@ class MarketParserTest(unittest.TestCase):
 
         download_csv.assert_called_once_with(CURRENT_MARKET_CSV)
         self.assertEqual(values.period, "2026-06")
+
+    def test_extracts_monthly_arera_market_values(self) -> None:
+        pun_period, pun = parse_pun_bulletin(
+            "13/08/2026 Luglio 2026(6) Anno 2025(6) "
+            "PUN index GME(1) 174,5 183,8 157,0 115,9"
+        )
+        psv_period, psv = parse_psv_release(
+            "per il mese di luglio 2026 "
+            "Componente CMEM,m 15,747972 0,606612 56,6927"
+        )
+
+        self.assertEqual(pun_period, "2026-07")
+        self.assertAlmostEqual(pun, 0.157)
+        self.assertEqual(psv_period, "2026-07")
+        self.assertAlmostEqual(psv, 0.606612)
 
 
 class TaxParserTest(unittest.TestCase):

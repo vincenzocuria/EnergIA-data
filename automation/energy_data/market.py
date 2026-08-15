@@ -4,6 +4,7 @@ import csv
 from dataclasses import dataclass
 from io import StringIO
 
+from .arera_market import fetch_arera_market_values
 from .http_client import get_text, links, parse_it_number
 
 OPEN_DATA_PAGE = (
@@ -72,6 +73,16 @@ def fetch_market_values() -> MarketValues:
             return parse_market_csv(get_text(source), source)
         except Exception as error:
             errors.append(f"{source}: {error}")
+    try:
+        arera = fetch_arera_market_values()
+        return MarketValues(
+            period=arera.period,
+            pun=arera.pun,
+            psv=arera.psv,
+            source=arera.source,
+        )
+    except Exception as error:
+        errors.append(f"ARERA: {error}")
     raise RuntimeError(
         "CSV prezzi storici non disponibile. " + " | ".join(errors)
     )

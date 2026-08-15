@@ -6,6 +6,7 @@ from urllib.parse import urljoin
 import requests
 from bs4 import BeautifulSoup
 from openpyxl import load_workbook
+from pypdf import PdfReader
 
 ARERA_BASE = "https://www.arera.it"
 TIMEOUT = 30
@@ -60,6 +61,11 @@ def links(url: str, suffixes: tuple[str, ...] | None = None) -> list[str]:
 
 def workbook(url: str):
     return load_workbook(BytesIO(get_bytes(url)), data_only=True)
+
+
+def extract_pdf_text(pdf: bytes) -> str:
+    reader = PdfReader(BytesIO(pdf))
+    return "\n".join(page.extract_text() or "" for page in reader.pages)
 
 
 def parse_it_number(value: object) -> float:
