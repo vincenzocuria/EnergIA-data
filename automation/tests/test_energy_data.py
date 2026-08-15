@@ -6,7 +6,11 @@ from unittest.mock import patch
 from openpyxl import Workbook
 
 from energy_data.electricity import _adjustments_from_workbook
-from energy_data.market import parse_market_csv
+from energy_data.market import (
+    CURRENT_MARKET_CSV,
+    fetch_market_values,
+    parse_market_csv,
+)
 from energy_data.taxes import parse_adm_rates
 from energy_data.validation import validate_dataset
 
@@ -22,6 +26,22 @@ class MarketParserTest(unittest.TestCase):
         self.assertEqual(values.period, "2026-02")
         self.assertAlmostEqual(values.pun, 0.114405)
         self.assertAlmostEqual(values.psv, 0.373841)
+
+    @patch("energy_data.market.get_text")
+    @patch("energy_data.market.links")
+    def test_uses_direct_csv_when_open_data_page_is_blocked(
+        self, discover_links, download_csv
+    ) -> None:
+        discover_links.side_effect = RuntimeError("HTTP 403")
+        download_csv.return_value = (
+            "AnnoMese;PUN (€/kWh);PSV (€/Smc)\n"
+            "202606;0,132505;0,504194\n"
+        )
+
+        values = fetch_market_values()
+
+        download_csv.assert_called_once_with(CURRENT_MARKET_CSV)
+        self.assertEqual(values.period, "2026-06")
 
 
 class TaxParserTest(unittest.TestCase):

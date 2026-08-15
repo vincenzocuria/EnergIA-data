@@ -9,6 +9,10 @@ from .http_client import get_text, links, parse_it_number
 OPEN_DATA_PAGE = (
     "https://www.ilportaleofferte.it/portaleOfferte/it/open-data.page"
 )
+CURRENT_MARKET_CSV = (
+    "https://www.ilportaleofferte.it/portaleOfferte/resources/cms/documents/"
+    "5d6f1085b4d5f20821af55764e647671.csv"
+)
 
 
 @dataclass(frozen=True)
@@ -53,12 +57,21 @@ def parse_market_csv(content: str, source: str) -> MarketValues:
 
 
 def fetch_market_values() -> MarketValues:
-    csv_links = [
-        link
-        for link in links(OPEN_DATA_PAGE, suffixes=(".csv",))
-        if "/resources/cms/documents/" in link
-    ]
-    if not csv_links:
-        raise RuntimeError("Link al CSV prezzi storici non trovato")
-    source = csv_links[0]
-    return parse_market_csv(get_text(source), source)
+    try:
+        discovered = [
+            link
+            for link in links(OPEN_DATA_PAGE, suffixes=(".csv",))
+            if "/resources/cms/documents/" in link
+        ]
+    except Exception:
+        discovered = []
+
+    errors: list[str] = []
+    for source in dict.fromkeys([*discovered, CURRENT_MARKET_CSV]):
+        try:
+            return parse_market_csv(get_text(source), source)
+        except Exception as error:
+            errors.append(f"{source}: {error}")
+    raise RuntimeError(
+        "CSV prezzi storici non disponibile. " + " | ".join(errors)
+    )
