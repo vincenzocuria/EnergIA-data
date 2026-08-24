@@ -1,7 +1,7 @@
 {
   "pun": 0.157,
   "psv": 0.606612,
-  "last_updated": "2026-08-15T06:38:56+00:00",
+  "last_updated": "2026-08-24T05:56:46+00:00",
   "market_period": "2026-07",
   "period": "2026-Q3",
   "luce": {
@@ -44,7 +44,7 @@
     "gasTransport": "media nazionale degli ambiti ARERA, esclusa Sardegna; quota energia equivalente a 1400 Smc/anno"
   },
   "sources": {
-    "market": "https://www.arera.it/fileadmin/home/slider/bollettino_vigilanza_energetica/Bollettino_vigilanza_energetica_20260813.pdf | https://www.arera.it/comunicati-stampa/dettaglio/gas-arera-comunica-il-valore-della-materia-prima-del-servizio-di-tutela-della-vulnerabilita-per-luglio-2026",
+    "market": "https://www.arera.it/fileadmin/home/slider/bollettino_vigilanza_energetica/Bollettino_vigilanza_energetica_20260820.pdf | https://www.arera.it/comunicati-stampa/dettaglio/gas-arera-comunica-il-valore-della-materia-prima-del-servizio-di-tutela-della-vulnerabilita-per-luglio-2026",
     "electricityTransport": "https://www.arera.it/area-operatori/prezzi-e-tariffe/tariffe-trasmissione-distribuzione-e-misura-clienti-domestici",
     "electricityAdjustments": "https://www.arera.it/fileadmin/allegati/docs/25/588-2025-R-com-TABELLE.xlsx",
     "electricityCharges": "https://www.arera.it/fileadmin/user_upload/227-2026-_R-com_Relazione_Tecnica_TabAB.xlsx",
