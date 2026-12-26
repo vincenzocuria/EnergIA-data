@@ -17,6 +17,7 @@ class TaxValues:
     domestic_vat: float
     business_vat: float
     source: str
+    electricity_excise_business_per_kwh: float = 0.0125
 
 
 def _number(value: str) -> float:
