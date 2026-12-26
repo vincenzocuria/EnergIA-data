@@ -40,6 +40,22 @@ def validate_dataset(data: dict) -> None:
     for path, minimum, maximum in checks:
         _between(data, path, minimum, maximum)
 
+    business = data["luceBusiness"]["tiers"]
+    if len(business) != 6:
+        raise ValueError("Sono richieste sei fasce per gli usi non domestici")
+    for index in range(len(business)):
+        band = {"band": business[index]}
+        _between(band, ("band", "traspFixedAnnual"), 5.0, 100.0)
+        _between(band, ("band", "traspPowerAnnualPerKw"), 10.0, 100.0)
+        _between(band, ("band", "traspEnergyPerKwh"), 0.001, 0.1)
+        _between(band, ("band", "oneriFixedAnnual"), 0.0, 100.0)
+        _between(band, ("band", "oneriPowerAnnualPerKw"), 0.0, 100.0)
+        _between(band, ("band", "oneriPerKwh"), 0.0, 0.2)
+
+    history = data["history"]
+    if not history or history[-1]["month"] != period:
+        raise ValueError("Lo storico non termina con il mese corrente")
+
     tiers = data["gas"]["acciseTiers"]
     if len(tiers) != 4:
         raise ValueError("Sono richiesti quattro scaglioni di accisa gas")

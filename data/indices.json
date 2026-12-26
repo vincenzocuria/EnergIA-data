@@ -1,9 +1,71 @@
 {
-  "pun": 0.157,
-  "psv": 0.606612,
-  "last_updated": "2026-08-31T11:38:48+00:00",
-  "market_period": "2026-07",
-  "period": "2026-Q3",
+  "pun": 0.24885,
+  "psv": 0.964319,
+  "last_updated": "2026-12-26T09:40:41+00:00",
+  "market_period": "2026-11",
+  "history": [
+    {
+      "month": "2025-12",
+      "pun": 0.11549,
+      "psv": 0.327985
+    },
+    {
+      "month": "2026-01",
+      "pun": 0.13266,
+      "psv": 0.403934
+    },
+    {
+      "month": "2026-02",
+      "pun": 0.11441,
+      "psv": 0.376788
+    },
+    {
+      "month": "2026-03",
+      "pun": 0.1434,
+      "psv": 0.557699
+    },
+    {
+      "month": "2026-04",
+      "pun": 0.11947,
+      "psv": 0.492325
+    },
+    {
+      "month": "2026-05",
+      "pun": 0.11935,
+      "psv": 0.501752
+    },
+    {
+      "month": "2026-06",
+      "pun": 0.1325,
+      "psv": 0.504871
+    },
+    {
+      "month": "2026-07",
+      "pun": 0.15704,
+      "psv": 0.606612
+    },
+    {
+      "month": "2026-08",
+      "pun": 0.18,
+      "psv": 0.686448
+    },
+    {
+      "month": "2026-09",
+      "pun": 0.20754,
+      "psv": 0.843182
+    },
+    {
+      "month": "2026-10",
+      "pun": 0.23082,
+      "psv": 0.945436
+    },
+    {
+      "month": "2026-11",
+      "pun": 0.24885,
+      "psv": 0.964319
+    }
+  ],
+  "period": "2026-Q4",
   "luce": {
     "perditeRete": 0.1,
     "traspFixedAnnual": 23.04,
@@ -13,6 +75,65 @@
     "oneriPerKwh": 0.033153,
     "acciseFreeKwhPerMonth": 150.0,
     "accisePerKwh": 0.0227
+  },
+  "luceBusiness": {
+    "tiers": [
+      {
+        "maxKw": 1.5,
+        "traspFixedAnnual": 28.8764,
+        "traspPowerAnnualPerKw": 32.9297,
+        "traspEnergyPerKwh": 0.01541,
+        "oneriFixedAnnual": 16.02,
+        "oneriPowerAnnualPerKw": 18.2688,
+        "oneriPerKwh": 0.033497
+      },
+      {
+        "maxKw": 3.0,
+        "traspFixedAnnual": 28.8764,
+        "traspPowerAnnualPerKw": 31.1874,
+        "traspEnergyPerKwh": 0.01541,
+        "oneriFixedAnnual": 16.02,
+        "oneriPowerAnnualPerKw": 17.3028,
+        "oneriPerKwh": 0.033497
+      },
+      {
+        "maxKw": 6.0,
+        "traspFixedAnnual": 28.8764,
+        "traspPowerAnnualPerKw": 34.672,
+        "traspEnergyPerKwh": 0.01541,
+        "oneriFixedAnnual": 16.02,
+        "oneriPowerAnnualPerKw": 19.2372,
+        "oneriPerKwh": 0.033497
+      },
+      {
+        "maxKw": 10.0,
+        "traspFixedAnnual": 29.4111,
+        "traspPowerAnnualPerKw": 34.672,
+        "traspEnergyPerKwh": 0.01541,
+        "oneriFixedAnnual": 16.3164,
+        "oneriPowerAnnualPerKw": 19.2372,
+        "oneriPerKwh": 0.033497
+      },
+      {
+        "maxKw": 16.5,
+        "traspFixedAnnual": 29.4111,
+        "traspPowerAnnualPerKw": 34.672,
+        "traspEnergyPerKwh": 0.01541,
+        "oneriFixedAnnual": 16.3164,
+        "oneriPowerAnnualPerKw": 19.2372,
+        "oneriPerKwh": 0.033497
+      },
+      {
+        "maxKw": 999999.0,
+        "traspFixedAnnual": 28.8764,
+        "traspPowerAnnualPerKw": 32.9297,
+        "traspEnergyPerKwh": 0.01539,
+        "oneriFixedAnnual": 16.02,
+        "oneriPowerAnnualPerKw": 18.2688,
+        "oneriPerKwh": 0.033489
+      }
+    ],
+    "accisePerKwh": 0.0125
   },
   "gas": {
     "traspFixedAnnual": 79.038333,
@@ -44,12 +165,18 @@
     "gasTransport": "media nazionale degli ambiti ARERA, esclusa Sardegna; quota energia equivalente a 1400 Smc/anno"
   },
   "sources": {
-    "market": "https://www.arera.it/fileadmin/home/slider/bollettino_vigilanza_energetica/Bollettino_vigilanza_energetica_20260830.pdf | https://www.arera.it/comunicati-stampa/dettaglio/gas-arera-comunica-il-valore-della-materia-prima-del-servizio-di-tutela-della-vulnerabilita-per-luglio-2026",
+    "market": "https://www.mercatoelettrico.org/Portals/0/Documents/it-IT/202611_Dati_di_sintesi_mensile.pdf | https://www.arera.it/area-operatori/prezzi-e-tariffe/valore-cmemm-vulnerabili",
     "electricityTransport": "https://www.arera.it/area-operatori/prezzi-e-tariffe/tariffe-trasmissione-distribuzione-e-misura-clienti-domestici",
     "electricityAdjustments": "https://www.arera.it/fileadmin/allegati/docs/25/588-2025-R-com-TABELLE.xlsx",
     "electricityCharges": "https://www.arera.it/fileadmin/user_upload/227-2026-_R-com_Relazione_Tecnica_TabAB.xlsx",
     "gasTransport": "https://www.arera.it/fileadmin/allegati/docs/25/574-2025-R-gas-ALLEGATO_A.xlsx",
     "gasCharges": "https://www.arera.it/fileadmin/allegati/docs/25/588-2025-R-com-TABELLE.xlsx",
-    "taxes": "https://www.adm.gov.it/portale/documents/20182/43975520/Aliquote+nazionali+aggiornamento+al+27+agosto+2026.pdf/6e123ef5-792a-6907-9d44-a4ce20eb496a?t=1787824316276"
+    "taxes": "https://www.adm.gov.it/portale/documents/20182/43975520/Aliquote+nazionali+-+aggiornamento+al+24+novembre+2026.pdf/ee607c6a-33ec-256a-8a01-fbbc721cf57e?t=1795520320898",
+    "electricityBusiness": [
+      "https://www.arera.it/fileadmin/allegati/docs/25/575-2025-R-eel-TABELLE_TIT.xlsx",
+      "https://www.arera.it/fileadmin/allegati/docs/25/575-2025-R-eel-TABELLE_TIME.xlsx",
+      "https://www.arera.it/fileadmin/allegati/docs/25/573-2025-R-eel-TABELLE.xlsx",
+      "https://www.arera.it/fileadmin/user_upload/227-2026-_R-com_Relazione_Tecnica_TabAB.xlsx"
+    ]
   }
 }

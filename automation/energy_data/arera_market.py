@@ -1,12 +1,22 @@
+"""PUN mensile dal GME e PSV mensile (CMEM,m) da ARERA."""
+
 from __future__ import annotations
 
 import re
-from dataclasses import dataclass
+from concurrent.futures import ThreadPoolExecutor
+from dataclasses import dataclass, field
+from datetime import date
 
-from .http_client import extract_pdf_text, get_bytes, links, soup
+from .http_client import extract_pdf_text, get_bytes, parse_it_number, soup
 
-VIGILANCE_PAGE = "https://www.arera.it/vigilanza-energetica"
-PRESS_PAGE = "https://www.arera.it/comunicati-stampa"
+GME_MONTHLY_PDF = (
+    "https://www.mercatoelettrico.org/Portals/0/Documents/it-IT/"
+    "{month}_Dati_di_sintesi_mensile.pdf"
+)
+CMEM_PAGE = (
+    "https://www.arera.it/area-operatori/prezzi-e-tariffe/"
+    "valore-cmemm-vulnerabili"
+)
 MONTHS = {
     "gennaio": 1,
     "febbraio": 2,
@@ -21,7 +31,7 @@ MONTHS = {
     "novembre": 11,
     "dicembre": 12,
 }
-MONTH_PATTERN = "|".join(MONTHS)
+HISTORY_MONTHS = 12
 
 
 @dataclass(frozen=True)
@@ -30,106 +40,97 @@ class AreraMarketValues:
     pun: float
     psv: float
     source: str
+    history: list[dict[str, object]] = field(default_factory=list)
 
 
-def _period(month: str, year: str) -> str:
-    return f"{year}-{MONTHS[month.lower()]:02d}"
-
-
-def parse_pun_bulletin(text: str) -> tuple[str, float]:
+def parse_pun_summary(text: str) -> tuple[str, float]:
+    """Legge mese e PUN medio (Baseload, €/MWh) dalla sintesi mensile GME."""
     normalized = " ".join(text.replace("\xa0", " ").split())
-    pun_match = re.search(
-        r"PUN\s+index\s+GME(?:\(\d+\))?\s+"
-        r"((?:\d+,\d+\s+){2,}\d+,\d+)",
+    value = re.search(r"Baseload\s+(\d+(?:\.\d{3})*,\d+)", normalized)
+    period = re.search(
+        rf"Mercato del Giorno Prima\s+({'|'.join(MONTHS)})\s+(\d{{4}})",
         normalized,
         flags=re.IGNORECASE,
     )
-    if not pun_match:
-        raise ValueError("PUN mensile non trovato nel bollettino ARERA")
-    values = re.findall(r"\d+,\d+", pun_match.group(1))
-    if len(values) < 2:
-        raise ValueError("Serie PUN incompleta nel bollettino ARERA")
-
-    period_matches = re.findall(
-        rf"({MONTH_PATTERN})\s+(\d{{4}})\s*\(\d+\)",
-        normalized[: pun_match.start()],
-        flags=re.IGNORECASE,
-    )
-    if not period_matches:
-        raise ValueError("Periodo PUN non trovato nel bollettino ARERA")
-    month, year = period_matches[-1]
-    monthly_eur_mwh = float(values[-2].replace(",", "."))
-    return _period(month, year), monthly_eur_mwh / 1000
+    if not value or not period:
+        raise ValueError("PUN mensile non trovato nella sintesi GME")
+    month = f"{period.group(2)}-{MONTHS[period.group(1).lower()]:02d}"
+    return month, parse_it_number(value.group(1)) / 1000
 
 
-def parse_psv_release(text: str) -> tuple[str, float]:
-    normalized = " ".join(text.replace("\xa0", " ").split())
-    period_match = re.search(
-        rf"(?:mese di|per)\s+({MONTH_PATTERN})\s+(\d{{4}})",
-        normalized,
-        flags=re.IGNORECASE,
-    )
-    value_match = re.search(
-        r"Componente\s+CMEM,m\s+"
-        r"\d+,\d+\s+(\d+,\d+)\s+\d+,\d+",
-        normalized,
-        flags=re.IGNORECASE,
-    )
-    if not period_match or not value_match:
-        raise ValueError("PSV mensile non trovato nel comunicato ARERA")
-    return (
-        _period(period_match.group(1), period_match.group(2)),
-        float(value_match.group(1).replace(",", ".")),
-    )
+def parse_cmem_table(rows: list[list[str]]) -> dict[str, float]:
+    """Righe [mese, €/MWh, €/GJ, €/Smc]; l'anno è su una riga a parte."""
+    values: dict[str, float] = {}
+    year: str | None = None
+    for cells in rows:
+        for cell in cells:
+            if re.fullmatch(r"20\d{2}", cell.strip()):
+                year = cell.strip()
+        name = cells[0].strip().lower() if cells else ""
+        if year and name in MONTHS and len(cells) >= 4:
+            values[f"{year}-{MONTHS[name]:02d}"] = parse_it_number(cells[3])
+    if not values:
+        raise ValueError("Tabella CMEM,m di ARERA non riconosciuta")
+    return values
 
 
-def _latest_pun() -> tuple[str, float, str]:
-    bulletins = [
-        url
-        for url in links(VIGILANCE_PAGE, suffixes=(".pdf",))
-        if "Bollettino_vigilanza_energetica_" in url
-        and re.search(r"\d{8}\.pdf", url)
+def _previous_months(today: date, count: int) -> list[str]:
+    year, month = today.year, today.month
+    months: list[str] = []
+    for _ in range(count):
+        month -= 1
+        if month == 0:
+            year, month = year - 1, 12
+        months.append(f"{year}-{month:02d}")
+    return months
+
+
+def _fetch_pun(month: str) -> float | None:
+    url = GME_MONTHLY_PDF.format(month=month.replace("-", ""))
+    try:
+        period, value = parse_pun_summary(extract_pdf_text(get_bytes(url)))
+    except Exception:
+        return None
+    return value if period == month else None
+
+
+def _fetch_psv() -> dict[str, float]:
+    page = soup(CMEM_PAGE)
+    rows = [
+        [cell.get_text(" ", strip=True) for cell in row.select("th,td")]
+        for row in page.select("tr")
     ]
-    if not bulletins:
-        raise RuntimeError("Bollettini ARERA non trovati")
-    source = max(
-        bulletins,
-        key=lambda url: re.search(r"(\d{8})\.pdf", url).group(1),
+    return parse_cmem_table([row for row in rows if row])
+
+
+def fetch_arera_market_values(today: date | None = None) -> AreraMarketValues:
+    # Un mese in più: la sintesi GME esce verso il 20 del mese successivo.
+    months = _previous_months(today or date.today(), HISTORY_MONTHS + 1)
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        pun = dict(zip(months, pool.map(_fetch_pun, months)))
+    psv = _fetch_psv()
+
+    common = sorted(
+        month for month in months if pun.get(month) and month in psv
     )
-    return (*parse_pun_bulletin(extract_pdf_text(get_bytes(source))), source)
-
-
-def _latest_psv() -> tuple[str, float, str]:
-    candidates = [
-        url
-        for url in links(PRESS_PAGE)
-        if "/comunicati-stampa/dettaglio/" in url
-        and "gas-arera-comunica" in url
-        and "materia-prima" in url
-    ]
-    parsed: list[tuple[str, float, str]] = []
-    for source in candidates[:12]:
-        try:
-            text = soup(source).get_text(" ", strip=True)
-            period, value = parse_psv_release(text)
-            parsed.append((period, value, source))
-        except Exception:
-            continue
-    if not parsed:
-        raise RuntimeError("Comunicati PSV ARERA non trovati")
-    return max(parsed, key=lambda item: item[0])
-
-
-def fetch_arera_market_values() -> AreraMarketValues:
-    pun_period, pun, pun_source = _latest_pun()
-    psv_period, psv, psv_source = _latest_psv()
-    if pun_period != psv_period:
-        raise ValueError(
-            f"Periodi ARERA disallineati: PUN {pun_period}, PSV {psv_period}"
-        )
+    if not common:
+        raise RuntimeError("Nessun mese con PUN GME e PSV ARERA pubblicati")
+    latest = common[-1]
     return AreraMarketValues(
-        period=pun_period,
-        pun=pun,
-        psv=psv,
-        source=f"{pun_source} | {psv_source}",
+        period=latest,
+        pun=pun[latest],
+        psv=psv[latest],
+        source=(
+            GME_MONTHLY_PDF.format(month=latest.replace("-", ""))
+            + " | "
+            + CMEM_PAGE
+        ),
+        history=[
+            {
+                "month": month,
+                "pun": round(pun[month], 6),
+                "psv": round(psv[month], 6),
+            }
+            for month in common[-HISTORY_MONTHS:]
+        ],
     )
