@@ -24,4 +24,6 @@ Se mancano PUN e PSV, lo script si ferma con un errore.
 A inizio anno ARERA pubblica nuove tabelle di rete: aggiornare gli indirizzi
 `*_FALLBACK` in `automation/energy_data/electricity_business.py`.
 
-Questo repository non usa GitHub Actions: lo script si lancia da un computer.
+Questo repository non usa GitHub Actions. Su Windows `automation/run_update.ps1`,
+lanciato ogni settimana dall'Utilità di pianificazione, pubblica solo quando esce
+un valore nuovo e scrive l'esito in `update.log`.
